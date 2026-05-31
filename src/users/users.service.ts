@@ -82,4 +82,15 @@ export class UsersService {
 
         return this.generateResponse(user)
     }
+
+    async findById(id: number){
+        const user = await this.usersRepository.findOne({
+            where:{id}
+        })
+
+        if(!user){
+            throw new HttpException("User nt found", HttpStatus.NOT_FOUND)
+        }
+        return user
+    }
 }
