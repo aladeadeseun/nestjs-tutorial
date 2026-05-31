@@ -1,0 +1,10 @@
+npx @nestjs/cli generate module profiles  
+npx @nestjs/cli generate controller profiles
+npx @nestjs/cli generate service profiles
+
+db:crop - Drop database
+migration:create - Create migration
+migration:run - Apply all new changes
+
+yarn run migration:generate - command added to package.json
+yarn run migration:generate src/migrations/CreateTagAndUser
