@@ -1,6 +1,6 @@
 /* eslint-disable prettier/prettier */
 import { BeforeInsert, BeforeUpdate, Column, Entity, PrimaryGeneratedColumn } from "typeorm";
-import * as bcrypt from "bcrypt"
+import { hash } from "bcrypt"
 
 @Entity({name:"users"})
 export class User{
@@ -14,7 +14,7 @@ export class User{
     image!: string
 
     @Column()
-    password!:string
+    password?:string
 
     @Column({default:''})
     bio!:string
@@ -27,7 +27,7 @@ export class User{
     async hasPassword(){
         if(this.password){
             //const salt = await bcrypt.genSalt(10)
-            this.password = await bcrypt.hash(this.password, 10)
+            this.password = await hash(this.password.trim(), 10)
         }
     }
 }

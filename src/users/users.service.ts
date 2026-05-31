@@ -2,10 +2,12 @@
 import { CreateUserDto } from '@/users/dto/create-user.dto';
 import { User } from '@/users/entity/user.entity';
 import { IUserResponse } from '@/users/types/user.type';
-import { Injectable, UnprocessableEntityException } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, UnprocessableEntityException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import {sign,} from "jsonwebtoken"
+import {compare} from "bcrypt"
+import { LoginUserDto } from '@/users/dto/login-user.dto';
 
 @Injectable()
 export class UsersService {
@@ -13,21 +15,27 @@ export class UsersService {
         @InjectRepository(User)
         private readonly usersRepository: Repository<User>,
     ){}
-    async createUser(createUser: CreateUserDto): Promise<IUserResponse>{
+
+    private selectUserByEmailOrUsernameQueryBuilder(email: string, username: string, toSelect:string[]){
+        return this.usersRepository.createQueryBuilder('users')
+            .select(toSelect)
+            .where('users.email = :value', { value:email })
+            .orWhere('users.username = :value', { value:username })
+    }
+    async createUser(createUserDto: CreateUserDto): Promise<IUserResponse>{
         
-        const existingUsers = await this.usersRepository.createQueryBuilder('users')
-            .select(["users.email", "users.username", "users.id"])
-            .where('users.email = :value', { value:createUser.email })
-            .orWhere('users.username = :value', { value:createUser.username })
-            .getMany();
+        const existingUsers = await this.selectUserByEmailOrUsernameQueryBuilder(
+            createUserDto.email, createUserDto.username, 
+            ["users.email", "users.username", "users.id"]
+        ).getMany();
     
         const errors: Record<"username" | "email", string[]> = {} as Record<"username" | "email", string[]>
 
         for(const existingUser of existingUsers){
-            if(existingUser.email === createUser.email){
+            if(existingUser.email === createUserDto.email){
                 errors["email"] = [`User with email of "${existingUser.email}" already exists.`]
             }
-            if(existingUser.username === createUser.username){
+            if(existingUser.username === createUserDto.username){
                 errors["username"] = [`User with username of "${existingUser.username}" already exists.`]
             }
         }
@@ -38,9 +46,9 @@ export class UsersService {
 
         const user = new User()
         
-        user.email = createUser.email
-        user.password = createUser.password
-        user.username = createUser.username
+        user.email = createUserDto.email
+        user.password = createUserDto.password
+        user.username = createUserDto.username
         
         return this.generateResponse(await this.usersRepository.save(user))
     }
@@ -54,9 +62,24 @@ export class UsersService {
     }
 
     generateResponse(user: User): IUserResponse{
+        delete user.password
         return {
             ...user,
             token:this.generateToken(user)
         }
+    }
+
+    async loginUser(loginUserDto: LoginUserDto){
+        const user = await this.selectUserByEmailOrUsernameQueryBuilder(
+            loginUserDto.usernameOrEmail, loginUserDto.usernameOrEmail,
+            ["users.password", "users.username", "users.id", "users.email", "users.bio", "users.image"]
+        ).getOne()
+
+        console.log(loginUserDto.password, user?.password)
+
+        if(!user || !(await compare(loginUserDto.password, user.password!))) 
+            throw new HttpException("Invalid login detail.", HttpStatus.UNAUTHORIZED)
+
+        return this.generateResponse(user)
     }
 }
