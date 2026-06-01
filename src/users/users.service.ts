@@ -22,7 +22,7 @@ export class UsersService {
             .where('users.email = :value', { value:email })
             .orWhere('users.username = :value', { value:username })
     }
-    async createUser(createUserDto: CreateUserDto): Promise<IUserResponse>{
+    async createUser(createUserDto: CreateUserDto): Promise<IUserResponse | User>{
         
         const existingUsers = await this.selectUserByEmailOrUsernameQueryBuilder(
             createUserDto.email, createUserDto.username, 
@@ -50,23 +50,24 @@ export class UsersService {
         user.password = createUserDto.password
         user.username = createUserDto.username
         
-        return this.generateResponse(await this.usersRepository.save(user))
+        return this.generateResponse(await this.usersRepository.save(user), true)
     }
 
-    generateToken(user: User): string{
+    private generateToken(user: User): string{
         return sign({
             id:user.id,
-            username:user.username,
-            email:user.email
+            //username:user.username,
+            //email:user.email
         }, process.env.JWT_SECRET!)
     }
 
-    generateResponse(user: User): IUserResponse{
+    generateResponse(user: User, generateToken: boolean): IUserResponse | User{
         delete user.password
-        return {
+        
+        return generateToken ? {
             ...user,
             token:this.generateToken(user)
-        }
+        } : user
     }
 
     async loginUser(loginUserDto: LoginUserDto){
@@ -75,12 +76,12 @@ export class UsersService {
             ["users.password", "users.username", "users.id", "users.email", "users.bio", "users.image"]
         ).getOne()
 
-        console.log(loginUserDto.password, user?.password)
+        //console.log(loginUserDto.password, user?.password)
 
         if(!user || !(await compare(loginUserDto.password, user.password!))) 
             throw new HttpException("Invalid login detail.", HttpStatus.UNAUTHORIZED)
 
-        return this.generateResponse(user)
+        return this.generateResponse(user, true)
     }
 
     async findById(id: number){

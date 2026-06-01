@@ -9,16 +9,17 @@ import { verify } from "jsonwebtoken";
 export class AuthMiddleware implements NestMiddleware{
     constructor(private readonly userService: UsersService){}
 
-    use(req: AuthRequest, res:Response, next:NextFunction){
+    async use(req: AuthRequest, res:Response, next:NextFunction){
         if(req.headers.authorization){
             const token = req.headers.authorization.split(" ")[1]
             if(token){
                 try{
-                    const payload = verify(token, process.env.JWT_SECRET!)
-                    console.log(payload)
+                    const payload = verify(token, process.env.JWT_SECRET!) as {id:number}
+                    req.user = await this.userService.findById(payload.id)
                 }
-                // eslint-disable-next-line no-empty
-                catch{}
+                catch{
+                    req.user = null
+                }
             }
         }  else {
             req.user = null
