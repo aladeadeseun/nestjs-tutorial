@@ -8,6 +8,7 @@ import { Repository } from 'typeorm';
 import {sign,} from "jsonwebtoken"
 import {compare} from "bcrypt"
 import { LoginUserDto } from '@/users/dto/login-user.dto';
+import { UpdateUserDto } from '@/users/dto/update-user.dto';
 
 @Injectable()
 export class UsersService {
@@ -93,5 +94,11 @@ export class UsersService {
             throw new HttpException("User nt found", HttpStatus.NOT_FOUND)
         }
         return user
+    }
+
+    async updateUser(updateUserDto: UpdateUserDto, id: number){
+        const user = await this.findById(id)
+        Object.assign(user, updateUserDto)
+        return await this.usersRepository.save(user)
     }
 }
