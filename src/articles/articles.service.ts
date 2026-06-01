@@ -4,7 +4,7 @@ import { Article } from "@/articles/entity/article.entity";
 import { User } from "@/users/entity/user.entity";
 import slugify from "slugify"
 
-import { Injectable } from "@nestjs/common";
+import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 
@@ -34,5 +34,13 @@ export class ArticlesService {
         article.slug = this.generateSlug(article.title)
 
         return this.articlesRepository.save(article)
+    }
+
+    async getOneArticleBySlug(slug: string){
+        const article = await this.articlesRepository.findOne({where:{slug}})
+
+        if(!article) throw new HttpException("Article not found.", HttpStatus.NOT_FOUND)
+        
+        return article
     }
 }
