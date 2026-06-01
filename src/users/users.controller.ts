@@ -1,9 +1,10 @@
 /* eslint-disable prettier/prettier */
-import type { AuthRequest } from '@/type/expressRequest.interface';
+import { User } from '@/users/decorator/user.decorator';
 import { CreateUserDto } from '@/users/dto/create-user.dto';
 import { LoginUserDto } from '@/users/dto/login-user.dto';
+import { IUser } from '@/users/types/user.type';
 import { UsersService } from '@/users/users.service';
-import { Body, Controller, Get, Post, Req, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Get, Post, UsePipes, ValidationPipe } from '@nestjs/common';
 
 @Controller()
 export class UsersController {
@@ -23,12 +24,11 @@ export class UsersController {
     }
 
     @Get('users')
-    getCurrentUser(@Req() request:AuthRequest){
+    getCurrentUser(@User() user: IUser | null){
         //return `Get Current User`
-        if(request.user){
-            delete request.user
-            return request.user
+        if(user){
+            delete user.password
         }
-        return request.user 
+        return user
     }
 }
