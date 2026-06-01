@@ -1,10 +1,11 @@
 /* eslint-disable prettier/prettier */
 import { ArticlesService } from "@/articles/articles.service";
 import { CreateArticleDto } from "@/articles/dto/create-article.dto";
+import { UpdateArticleDto } from "@/articles/dto/update-article.dto";
 import { User } from "@/users/decorator/user.decorator";
 import {User as UserEntity} from "@/users/entity/user.entity"
 import { AuthGuard } from "@/users/guards/auth.guards";
-import { Body, Controller, Delete, Get, Param, Post, UseGuards, UsePipes, ValidationPipe } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards, UsePipes, ValidationPipe } from "@nestjs/common";
 
 @Controller("articles")
 export class ArticlesController {
@@ -34,5 +35,16 @@ export class ArticlesController {
     @UseGuards(AuthGuard)
     async deleteArticle(@Param('slug') slug: string, @User("id") userId:number){
         return this.articleService.deleteOneArticleBySlug(slug, userId)
+    }
+
+    @Put(":slug")
+    @UsePipes(new ValidationPipe())
+    @UseGuards(AuthGuard)
+    updateArticle(
+        @Body('article') updateArticleDto: UpdateArticleDto, 
+        @Param('slug') slug:string, 
+        @User('id') currentUserId: number
+    ){
+        return this.articleService.updateArticleBySlug(updateArticleDto, slug, currentUserId)
     }
 }

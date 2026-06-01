@@ -7,6 +7,7 @@ import slugify from "slugify"
 import { BadRequestException, HttpException, HttpStatus, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
+import { UpdateArticleDto } from "@/articles/dto/update-article.dto";
 
 @Injectable()
 export class ArticlesService {
@@ -54,5 +55,18 @@ export class ArticlesService {
         if(article.authorId !== userId) throw new BadRequestException("You are not authorized to perform this action.")
 
         return await this.articlesRepository.delete({id:article.id})
+    }
+
+    async updateArticleBySlug(updateArticleDto: UpdateArticleDto, slug: string, userId: number){
+        const article = await this.getArticleBySlugHelper(slug)
+
+        article.slug = this.generateSlug(updateArticleDto.title)
+
+        if(article.authorId !== userId) 
+            throw new BadRequestException("You are not authorized to perform this action.")
+
+        Object.assign(article, updateArticleDto)
+
+        return this.articlesRepository.save(article)
     }
 }

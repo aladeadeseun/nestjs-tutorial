@@ -39,6 +39,7 @@ export class Article{
     @Column({type:"integer", unsigned:true})
     authorId!:number
 
+    //@ManyToOne(() => User, (user) => user.articles, {eager:true})
     @ManyToOne(() => User, (user) => user.articles)
     @JoinColumn({ name :"authorId" })
     author!:User
