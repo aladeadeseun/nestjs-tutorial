@@ -23,6 +23,12 @@ export class UsersService {
             .where('users.email = :value', { value:email })
             .orWhere('users.username = :value', { value:username })
     }
+
+    getAllUser(){
+        return this.usersRepository.createQueryBuilder('users').select([
+            "users.username", "users.email", "users.image", "users.bio", "users.id"
+        ]).getMany()
+    }
     async createUser(createUserDto: CreateUserDto): Promise<IUserResponse | User>{
         
         const existingUsers = await this.selectUserByEmailOrUsernameQueryBuilder(

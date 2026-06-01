@@ -1,0 +1,26 @@
+/* eslint-disable prettier/prettier */
+import { ArticlesService } from "@/articles/articles.service";
+import { CreateArticleDto } from "@/articles/dto/create-article.dto";
+import { User } from "@/users/decorator/user.decorator";
+import {User as UserEntity} from "@/users/entity/user.entity"
+import { AuthGuard } from "@/users/guards/auth.guards";
+import { Body, Controller, Get, Post, UseGuards, UsePipes, ValidationPipe } from "@nestjs/common";
+
+@Controller("articles")
+export class ArticlesController {
+    constructor(
+        private readonly articleService: ArticlesService
+    ){}
+
+    @Post()
+    @UseGuards(AuthGuard)
+    @UsePipes(new ValidationPipe())
+    createArticle(@Body('article') createArticleDto:CreateArticleDto, @User() user:UserEntity){
+        return this.articleService.createArticle(user, createArticleDto) 
+    }
+
+    @Get()
+    fetchArticle(){
+        return "fetch articles"
+    }
+}

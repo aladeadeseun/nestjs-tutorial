@@ -8,13 +8,14 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from './users/users.module';
 import { ormConfig } from '@/ormconfig';
 import { ConfigModule } from '@nestjs/config';
+import { ArticlesModule } from './articles/articles.module';
 
 @Module({
 	imports: [
 		ConfigModule.forRoot({isGlobal:true}),
 		TypeOrmModule.forRoot(ormConfig),
 		ProfilesModule,
-		TagsModule, UsersModule
+		TagsModule, UsersModule, ArticlesModule
 	],
 	controllers: [AppController],
 	providers: [AppService],

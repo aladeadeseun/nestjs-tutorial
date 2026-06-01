@@ -13,6 +13,11 @@ export class UsersController {
     
     constructor(private readonly userService: UsersService){}
 
+    @Get("users")
+    fetchAll(){
+        return this.userService.getAllUser()
+    }
+
     @Post('users') 
     @UsePipes(new ValidationPipe())
     createUser(@Body('user') createUser: CreateUserDto){

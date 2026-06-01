@@ -8,3 +8,10 @@ migration:run - Apply all new changes
 
 yarn run migration:generate - command added to package.json
 yarn run migration:generate src/migrations/CreateTagAndUser
+
+yarn run migration:generate src/migrations/AddArticleEntity
+
+
+test@me.com
+ademega4@gmail.com
+test123@me.com

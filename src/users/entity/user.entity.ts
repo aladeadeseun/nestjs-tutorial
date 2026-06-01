@@ -1,6 +1,7 @@
 /* eslint-disable prettier/prettier */
-import { BeforeInsert, BeforeUpdate, Column, Entity, PrimaryGeneratedColumn } from "typeorm";
+import { BeforeInsert, BeforeUpdate, Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 import { hash } from "bcrypt"
+import { Article } from "../../articles/entity/article.entity";
 
 @Entity({name:"users"})
 export class User{
@@ -21,6 +22,9 @@ export class User{
 
     @Column()
     username!:string
+
+    @OneToMany(() => Article, (article) => article.author)
+    articles!:Article[]
 
     @BeforeInsert()
     @BeforeUpdate()
