@@ -4,7 +4,7 @@ import { Article } from "@/articles/entity/article.entity";
 import { User } from "@/users/entity/user.entity";
 import slugify from "slugify"
 
-import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
+import { BadRequestException, HttpException, HttpStatus, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 
@@ -36,11 +36,23 @@ export class ArticlesService {
         return this.articlesRepository.save(article)
     }
 
-    async getOneArticleBySlug(slug: string){
+    async getArticleBySlugHelper(slug: string){
         const article = await this.articlesRepository.findOne({where:{slug}})
 
         if(!article) throw new HttpException("Article not found.", HttpStatus.NOT_FOUND)
         
         return article
+    }
+
+    async getOneArticleBySlug(slug: string){
+        return this.getArticleBySlugHelper(slug)
+    }
+
+    async deleteOneArticleBySlug(slug: string, userId: number){
+        const article = await this.getArticleBySlugHelper(slug)
+
+        if(article.authorId !== userId) throw new BadRequestException("You are not authorized to perform this action.")
+
+        return await this.articlesRepository.delete({id:article.id})
     }
 }
