@@ -4,7 +4,7 @@ import { Article } from "@/articles/entity/article.entity";
 import { User } from "@/users/entity/user.entity";
 import slugify from "slugify"
 
-import { BadRequestException, HttpException, HttpStatus, Injectable } from "@nestjs/common";
+import { BadRequestException, HttpException, HttpStatus, Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { UpdateArticleDto } from "@/articles/dto/update-article.dto";
@@ -113,5 +113,32 @@ export class ArticlesService {
             articles: await queryBuilder.getMany(),
             articlesCount,
         }
+    }
+
+    async addToFavoriteArticle(currentUserId: number, slug: string){
+        const user = await this.usersRepository.findOne({
+            where:{id:currentUserId}, relations:{favorites:true}
+        })
+
+        if(!user)
+            throw new NotFoundException("User not found!")
+
+        console.log(user, slug)
+        const currentArticle = await this.articlesRepository.findOne({where:{slug}})
+
+        if(!currentArticle){
+            throw new NotFoundException("Article not found")
+        }
+
+        const isNotFavorite = !user.favorites.find((article)=>(article.slug === currentArticle.slug))
+
+        if(isNotFavorite){
+            currentArticle.favouriteCount++
+            user.favorites.push(currentArticle)
+            await this.usersRepository.save(user)
+            await this.articlesRepository.save(currentArticle)
+        }
+
+        return currentArticle
     }
 }

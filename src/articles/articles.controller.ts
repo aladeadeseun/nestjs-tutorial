@@ -50,4 +50,13 @@ export class ArticlesController {
     ){
         return this.articleService.updateArticleBySlug(updateArticleDto, slug, currentUserId)
     }
+
+    @Put(":slug/favorite")
+    @UseGuards(AuthGuard)
+    addFavorite(
+        @User("id") userId: number,
+        @Param("slug") slug: string
+    ){
+        return this.articleService.addToFavoriteArticle(userId, slug)
+    }
 }

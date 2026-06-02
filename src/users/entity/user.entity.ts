@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { BeforeInsert, BeforeUpdate, Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
+import { BeforeInsert, BeforeUpdate, Column, Entity, JoinTable, ManyToMany, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 import { hash } from "bcrypt"
 import { Article } from "../../articles/entity/article.entity";
 
@@ -25,6 +25,10 @@ export class User{
 
     @OneToMany(() => Article, (article) => article.author)
     articles!:Article[]
+    
+    @ManyToMany(() => Article)
+    @JoinTable()
+    favorites!:Article[]
 
     @BeforeInsert()
     @BeforeUpdate()
