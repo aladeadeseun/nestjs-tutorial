@@ -5,9 +5,10 @@ import { ProfileService } from '@/profile/profile.service';
 import { ProfileController } from '@/profile/profile.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from '@/users/entity/user.entity';
+import { Follow } from '@/profile/entity/follow.entity';
 
 @Module({
-  imports:[TypeOrmModule.forFeature([User])],
+  imports:[TypeOrmModule.forFeature([User, Follow])],
   controllers: [ProfileController],
   providers: [ProfileService],
 })
