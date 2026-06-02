@@ -1,5 +1,6 @@
 /* eslint-disable prettier/prettier */
 import { ArticlesService } from "@/articles/articles.service";
+import { ArticleFeedQueryDto } from "@/articles/dto/article-feed-query.dto";
 import { ArticleQueryDto } from "@/articles/dto/article-query.dto";
 import { CreateArticleDto } from "@/articles/dto/create-article.dto";
 import { UpdateArticleDto } from "@/articles/dto/update-article.dto";
@@ -23,6 +24,12 @@ export class ArticlesController {
     @UsePipes(new ValidationPipe())
     fetchArticle(@Query() query:ArticleQueryDto, @User('id') currentUserId?: number){
         return this.articleService.findAll(query, currentUserId)
+    }
+
+    @Get('feeds')
+    @UseGuards(AuthGuard)
+    getUserFeed(@User('id') currentUserId: number, @Query() query:ArticleFeedQueryDto){
+        return this.articleService.getFeed(currentUserId, query)
     }
 
     @Get(":slug")

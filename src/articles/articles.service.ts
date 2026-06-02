@@ -9,6 +9,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { UpdateArticleDto } from "@/articles/dto/update-article.dto";
 import { ArticleQueryDto } from "@/articles/dto/article-query.dto";
+import { Follow } from "@/profile/entity/follow.entity";
 
 @Injectable()
 export class ArticlesService {
@@ -16,7 +17,9 @@ export class ArticlesService {
         @InjectRepository(Article)
         private readonly articlesRepository: Repository<Article>,
         @InjectRepository(User)
-        private readonly usersRepository: Repository<User>
+        private readonly usersRepository: Repository<User>,
+        @InjectRepository(Follow)
+        private readonly followsRepository: Repository<Follow>
     ){}
 
     private generateSlug(title: string){
@@ -147,6 +150,43 @@ export class ArticlesService {
                 return article
             }),
             articlesCount,
+        }
+    }
+
+    async getFeed(currentUserId: number, query:ArticleQueryDto){
+        
+        const followingIds = (await this.followsRepository.find({
+            where:{followerId:currentUserId}
+        })).map(follow=>follow.followingId)
+
+        if(followingIds.length < 1){
+            return {articles:[], articlesCount:0}
+        }
+
+        const queryBuilder = this.articlesRepository.createQueryBuilder("articles")
+            .leftJoinAndSelect('articles.author', 'author')
+
+        queryBuilder.andWhere("articles.authorId IN (:ids)", {ids:followingIds})
+
+
+
+        const articlesCount = await queryBuilder.getCount()
+
+        if(query.limit){
+            queryBuilder.limit(query.limit)
+        }
+
+        if(query.offset){
+            queryBuilder.offset(query.offset)
+        }
+
+        return {
+            articlesCount,
+            articles:(await queryBuilder.getMany()).map(article=>{
+                delete article.author?.password
+                delete (article.author as any).email
+                return article
+            })
         }
     }
 
