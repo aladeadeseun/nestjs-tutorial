@@ -29,8 +29,20 @@ export class ProfileService {
         })
         
         if(!profile) throw new NotFoundException("Profile not found")
+
+        let isFollow = false
+
+        if(currentUserId){
+            const follow = await this.followRepository.findOne({
+                where:{
+                    followerId:currentUserId,
+                    followingId:profile.id
+                }
+            })
+            isFollow = !!follow
+        }
         
-        return {...this.getResponse(profile), following:false}
+        return {...this.getResponse(profile), following:isFollow}
     }
 
     async followProfile(currentUserId: number, usernameToFollow: string){
@@ -42,7 +54,7 @@ export class ProfileService {
 
         if(currentUserId === userToFollow.id) throw new BadRequestException("You cannot follow yourself.")
 
-        let follow = await this.followRepository.findOne({
+        const follow = await this.followRepository.findOne({
             where:{followerId:currentUserId, followingId:userToFollow.id}
         })
 
@@ -51,9 +63,29 @@ export class ProfileService {
             newFollow.followerId = currentUserId
             newFollow.followingId = userToFollow.id
 
-           follow = await this.followRepository.save(newFollow)
+            await this.followRepository.save(newFollow)
         }
 
         return {...this.getResponse(userToFollow), following:true}
+    }
+
+    async unfollowProfile(currentUserId: number, usernameToFollow: string){
+        const userToUnFollow = await this.usersRepository.findOne({
+            where:{username:usernameToFollow}
+        })
+
+        if(!userToUnFollow) throw new NotFoundException("The user you are trying to unfollow cannot be found.")
+
+        if(currentUserId === userToUnFollow.id) throw new BadRequestException("You cannot unfollow yourself.")
+
+        const follow = await this.followRepository.findOne({
+            where:{followerId:currentUserId, followingId:userToUnFollow.id}
+        })
+
+        if(follow){
+           await this.followRepository.delete({id:follow.id})
+        }
+
+        return {...this.getResponse(userToUnFollow), following:false}
     }
 }

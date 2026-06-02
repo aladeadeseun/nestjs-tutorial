@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Controller, Delete, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { ProfileService } from '@/profile/profile.service';
 import { User } from '@/users/decorator/user.decorator';
 import { AuthGuard } from '@/users/guards/auth.guards';
@@ -17,5 +17,11 @@ export class ProfileController {
   @UseGuards(AuthGuard)
   followProfile(@User('id') currentUserId: number, @Param('username') usernameToFollow: string){
     return this.profileService.followProfile(currentUserId, usernameToFollow)
+  }
+
+  @Delete(":username/follow")
+  @UseGuards(AuthGuard)
+  unfollowProfile(@User('id') currentUserId: number, @Param('username') usernameToUnfollow: string){
+    return this.profileService.unfollowProfile(currentUserId, usernameToUnfollow)
   }
 }
