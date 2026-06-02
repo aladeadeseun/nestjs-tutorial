@@ -7,7 +7,6 @@ import { Repository } from 'typeorm';
 @Injectable()
 export class TagsService {
     constructor(
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
         @InjectRepository(Tag)
         private readonly tagsRepository: Repository<Tag>,
     ){}

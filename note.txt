@@ -15,3 +15,5 @@ yarn run migration:generate src/migrations/AddUsersFavoriteRelation
 test@me.com
 ademega4@gmail.com
 test123@me.com
+
+nest g resource profile
