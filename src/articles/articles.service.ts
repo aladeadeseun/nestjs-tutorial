@@ -8,12 +8,15 @@ import { BadRequestException, HttpException, HttpStatus, Injectable } from "@nes
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { UpdateArticleDto } from "@/articles/dto/update-article.dto";
+import { ArticleQueryDto } from "@/articles/dto/article-query.dto";
 
 @Injectable()
 export class ArticlesService {
     constructor(
         @InjectRepository(Article)
         private readonly articlesRepository: Repository<Article>,
+        @InjectRepository(User)
+        private readonly usersRepository: Repository<User>
     ){}
 
     private generateSlug(title: string){
@@ -68,5 +71,47 @@ export class ArticlesService {
         Object.assign(article, updateArticleDto)
 
         return this.articlesRepository.save(article)
+    }
+
+    async findAll(query: ArticleQueryDto){
+        
+        const queryBuilder = this.articlesRepository.createQueryBuilder('articles').leftJoinAndSelect('articles.author', 'author')
+
+        if(query.tag){
+            queryBuilder.andWhere('articles.tagList LIKE :tag', {
+                tag:`%${query.tag}`
+            })
+        }
+
+        if(query.author){
+            const author = await this.usersRepository.findOne({
+                where:{
+                    username:query.author
+                }
+            })
+            
+            if(!author) return {articles: [], articlesCount: []}
+
+            queryBuilder.andWhere('articles.authorId = :id', {
+                id:author?.id
+            })
+        }
+
+        queryBuilder.orderBy('articles.createdAt', 'DESC')
+
+        const articlesCount = await queryBuilder.getCount()
+
+        if(query.limit){
+            queryBuilder.limit(query.limit)
+        }
+
+        if(query.offset){
+            queryBuilder.offset(query.offset)
+        }
+
+        return {
+            articles: await queryBuilder.getMany(),
+            articlesCount,
+        }
     }
 }

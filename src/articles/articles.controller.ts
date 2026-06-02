@@ -1,11 +1,12 @@
 /* eslint-disable prettier/prettier */
 import { ArticlesService } from "@/articles/articles.service";
+import { ArticleQueryDto } from "@/articles/dto/article-query.dto";
 import { CreateArticleDto } from "@/articles/dto/create-article.dto";
 import { UpdateArticleDto } from "@/articles/dto/update-article.dto";
 import { User } from "@/users/decorator/user.decorator";
 import {User as UserEntity} from "@/users/entity/user.entity"
 import { AuthGuard } from "@/users/guards/auth.guards";
-import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards, UsePipes, ValidationPipe } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, UseGuards, UsePipes, ValidationPipe } from "@nestjs/common";
 
 @Controller("articles")
 export class ArticlesController {
@@ -21,8 +22,10 @@ export class ArticlesController {
     }
 
     @Get()
-    fetchArticle(){
-        return "fetch articles"
+    @UsePipes(new ValidationPipe())
+    fetchArticle(@Query() query:ArticleQueryDto){
+        //console.log(query)
+        return this.articleService.findAll(query)
     }
 
     @Get(":slug")
