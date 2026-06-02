@@ -59,4 +59,13 @@ export class ArticlesController {
     ){
         return this.articleService.addToFavoriteArticle(userId, slug)
     }
+
+    @Delete(":slug/favorite")
+    @UseGuards(AuthGuard)
+    removeFavorite(
+        @User('id') currentUserId: number,
+        @Param('slug') slug: string
+    ){
+        return this.articleService.removeFavoriteArticle(currentUserId, slug)
+    }
 }
