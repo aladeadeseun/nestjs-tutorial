@@ -73,7 +73,7 @@ export class ArticlesService {
         return this.articlesRepository.save(article)
     }
 
-    async findAll(query: ArticleQueryDto){
+    async findAll(query: ArticleQueryDto, currentUserId?:number){
         
         const queryBuilder = this.articlesRepository.createQueryBuilder('articles').leftJoinAndSelect('articles.author', 'author')
 
@@ -84,16 +84,37 @@ export class ArticlesService {
         }
 
         if(query.author){
+
             const author = await this.usersRepository.findOne({
                 where:{
                     username:query.author
                 }
             })
             
-            if(!author) return {articles: [], articlesCount: []}
+            if(!author) return {articles: [], articlesCount: 0}
 
             queryBuilder.andWhere('articles.authorId = :id', {
                 id:author?.id
+            })
+        }
+
+        if(query.favorated){
+            const author = await this.usersRepository.findOne({
+                where:{
+                    username:query.favorated
+                },
+                relations:{favorites:true}
+            })
+            
+            if(!author || author.favorites.length < 1) return {articles: [], articlesCount: 0}
+
+            const favoriteIds = author.favorites.map(article=>article.id)
+
+            //favoriteIds.map(fIds=>({"articles.authorId":fIds}))
+            //queryBuilder.andWhereInIds(favoriteIds)
+
+            queryBuilder.andWhere('articles.id IN (:ids)', {
+                ids:favoriteIds
             })
         }
 
@@ -109,8 +130,22 @@ export class ArticlesService {
             queryBuilder.offset(query.offset)
         }
 
+        let userFavoriteIds: number[] = []
+
+        if(currentUserId){
+            const currentUser = await this.usersRepository.findOne({
+                where:{id:currentUserId},
+                relations:{favorites:true}
+            })
+
+            userFavoriteIds = (currentUser?.favorites ?? []).map(article=>article.id)
+        }
+
         return {
-            articles: await queryBuilder.getMany(),
+            articles: (await queryBuilder.getMany()).map(article=>{
+                (article as any).favorated = userFavoriteIds.includes(article.id)
+                return article
+            }),
             articlesCount,
         }
     }
@@ -149,8 +184,6 @@ export class ArticlesService {
 
         if(!user)
             throw new NotFoundException("User not found!")
-
-        console.log(user.favorites)
 
         const currentArticle = await this.articlesRepository.findOne({where:{slug}})
 

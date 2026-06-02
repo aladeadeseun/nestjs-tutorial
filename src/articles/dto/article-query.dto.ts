@@ -14,4 +14,7 @@ export class ArticleQueryDto{
     @IsOptional()
     @IsNumberString()
     offset?:number
+    @IsOptional()
+    @IsString()
+    favorated?:string
 }

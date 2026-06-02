@@ -10,9 +10,7 @@ import { Body, Controller, Delete, Get, Param, Post, Put, Query, UseGuards, UseP
 
 @Controller("articles")
 export class ArticlesController {
-    constructor(
-        private readonly articleService: ArticlesService
-    ){}
+    constructor(private readonly articleService: ArticlesService){}
 
     @Post()
     @UseGuards(AuthGuard)
@@ -23,9 +21,8 @@ export class ArticlesController {
 
     @Get()
     @UsePipes(new ValidationPipe())
-    fetchArticle(@Query() query:ArticleQueryDto){
-        //console.log(query)
-        return this.articleService.findAll(query)
+    fetchArticle(@Query() query:ArticleQueryDto, @User('id') currentUserId?: number){
+        return this.articleService.findAll(query, currentUserId)
     }
 
     @Get(":slug")
